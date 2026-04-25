@@ -53,10 +53,21 @@
     </style>
 </head>
 <body>
-    <header>
+    <header style="display:flex; align-items:center; justify-content:space-between;">
         <h2 style="margin:0;">
             <a href="{% url 'chat:index' %}">Django × Claude チャット</a>
         </h2>
+        <div style="font-size:13px;">
+            {% if user.is_authenticated %}
+                <span style="opacity:.85;">{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post" style="display:inline; margin-left:8px;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none; border:1px solid #fff; color:#fff; padding:4px 10px; border-radius:4px; cursor:pointer;">ログアウト</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" style="border:1px solid #fff; padding:4px 10px; border-radius:4px;">ログイン</a>
+            {% endif %}
+        </div>
     </header>
     <main>
         {% if messages %}

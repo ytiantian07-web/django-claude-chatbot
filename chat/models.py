@@ -1,14 +1,25 @@
 """チャット機能で使うデータモデル。
 
-- Conversation : 1つの会話セッション（タイトル + 作成日）
+- Conversation : 1つの会話セッション（所有ユーザー + タイトル + 作成日）
 - Message     : 会話に紐づく個別の発言（user / assistant）
 """
+from django.conf import settings
 from django.db import models
 
 
 class Conversation(models.Model):
-    """1つの会話セッションを表すモデル。"""
+    """1つの会話セッションを表すモデル。
 
+    `user` を ForeignKey にすることで、ユーザーごとに会話履歴を分離する。
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="conversations",
+        verbose_name="所有ユーザー",
+        null=True, blank=True,  # 既存データ互換のため nullable
+    )
     title = models.CharField("タイトル", max_length=120, default="新しい会話")
     created_at = models.DateTimeField("作成日時", auto_now_add=True)
     updated_at = models.DateTimeField("更新日時", auto_now=True)

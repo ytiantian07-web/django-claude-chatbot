@@ -1,0 +1,38 @@
+{# Django 標準 LoginView が参照するログイン画面テンプレート。 #}
+{% extends "chat/base.html" %}
+
+{% block title %}ログイン | {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 360px; margin: 40px auto;">
+    <h3 style="margin-top:0;">ログイン</h3>
+
+    {% if form.errors %}
+        <div class="messages-error">
+            ユーザー名またはパスワードが正しくありません。
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label for="id_username">ユーザー名</label><br>
+            <input type="text" name="username" id="id_username"
+                   class="message-input" autofocus required>
+        </p>
+        <p>
+            <label for="id_password">パスワード</label><br>
+            <input type="password" name="password" id="id_password"
+                   class="message-input" required>
+        </p>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div style="text-align: right;">
+            <button type="submit" class="btn">ログイン</button>
+        </div>
+    </form>
+
+    <p style="font-size: 12px; color: #888; margin-top: 16px;">
+        ユーザー作成は <code>python manage.py createsuperuser</code> で行えます。
+    </p>
+</div>
+{% endblock %}

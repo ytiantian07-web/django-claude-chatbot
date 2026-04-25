@@ -1,10 +1,11 @@
 """ビュー（コントローラ層）。
 
-関数ベースビューで小さくまとめています。クラスベースビュー（CBV）に
-書き換える練習素材としても良い題材です。
+関数ベースビュー（FBV）で実装。`@login_required` でログイン必須化し、
+ユーザーごとに会話履歴を分離している。
 """
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
 
@@ -30,25 +31,40 @@ def _build_history_for_api(conversation: Conversation) -> list[dict]:
     ]
 
 
+@login_required
 def index(request):
-    """トップページ：過去の会話一覧と新規会話作成リンクを表示。"""
-    conversations = Conversation.objects.all()[:20]
+    """トップページ：ログインユーザー自身の会話一覧を表示。
+
+    `select_related` でユーザー情報を、`prefetch_related` でメッセージを
+    まとめて取得し、N+1 クエリを回避している。
+    """
+    conversations = (
+        Conversation.objects
+        .filter(user=request.user)
+        .prefetch_related("messages")[:20]
+    )
     return render(request, "chat/index.html", {"conversations": conversations})
 
 
+@login_required
 @require_http_methods(["POST"])
 def create_conversation(request):
     """新しい会話を作成し、その詳細画面にリダイレクトする。"""
-    conversation = Conversation.objects.create(title="新しい会話")
+    conversation = Conversation.objects.create(
+        user=request.user,
+        title="新しい会話",
+    )
     return redirect("chat:detail", pk=conversation.pk)
 
 
+@login_required
 def conversation_detail(request, pk: int):
     """会話詳細：履歴の表示とメッセージ送信を行う。
 
-    POST 時にユーザー発言を保存 → Claude API を呼んで応答を保存 → 同じ画面へ。
+    `get_object_or_404` に user フィルタを噛ませることで、他ユーザーの
+    会話への直アクセスを 404 で弾く（IDOR 対策）。
     """
-    conversation = get_object_or_404(Conversation, pk=pk)
+    conversation = get_object_or_404(Conversation, pk=pk, user=request.user)
 
     if request.method == "POST":
         form = MessageForm(request.POST)

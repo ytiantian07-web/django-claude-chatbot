@@ -6,9 +6,11 @@ Django の基本構成（Model / View / Template / Admin / URL routing / Form / 
 ## 主な機能
 
 - 💬 Claude API（claude-sonnet-4-5）と対話できるチャット画面
-- 🗂 会話セッションを保存（ユーザーごとに複数の会話履歴を管理）
-- 🔍 Django Admin から会話履歴を閲覧・削除可能
-- 🔐 環境変数で API キーを安全に管理（`python-decouple`）
+- 🔐 ログイン認証（Django 標準 auth）／ユーザーごとに会話履歴を分離
+- 🛡 IDOR 対策（他ユーザーの会話への直アクセスは 404）
+- 🗂 会話セッションを保存・Admin から閲覧管理可能
+- 🔑 環境変数で API キーを安全に管理（`python-decouple`）
+- ✅ ユニットテスト 16 ケース（モデル・ビュー・認証・API モック含む）
 
 ## 技術スタック
 
@@ -37,15 +39,19 @@ django-claude-chatbot/
 └── chat/                 # チャット機能のアプリ
     ├── apps.py
     ├── models.py         # Conversation / Message モデル
-    ├── views.py          # ビューロジック（Claude API 呼び出し）
+    ├── views.py          # ビューロジック（@login_required、Claude API 呼び出し）
     ├── urls.py           # アプリ内のURL定義
     ├── admin.py          # Django Admin への登録
     ├── forms.py          # メッセージ送信フォーム
+    ├── tests.py          # ユニットテスト 16 ケース
     ├── migrations/       # DBスキーマのマイグレーション
-    └── templates/chat/   # HTMLテンプレート
-        ├── base.html
-        ├── index.html              # 会話一覧
-        └── conversation_detail.html # 会話画面
+    └── templates/
+        ├── chat/
+        │   ├── base.html
+        │   ├── index.html               # 会話一覧
+        │   └── conversation_detail.html # 会話画面
+        └── registration/
+            └── login.html               # ログイン画面
 ```
 
 ## セットアップ手順
@@ -87,6 +93,15 @@ python manage.py runserver
 
 ブラウザで `http://127.0.0.1:8000/` にアクセス。
 管理画面は `http://127.0.0.1:8000/admin/` から。
+
+## テスト実行
+
+```bash
+python manage.py test chat -v 2
+```
+
+外部 API 呼び出しは `unittest.mock.patch` でモック化しているため、
+APIキーが無くても全テストが通ります（16ケース）。
 
 ## 学習者向けポイント解説
 
