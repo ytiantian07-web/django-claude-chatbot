@@ -1,0 +1,37 @@
+{% extends "chat/base.html" %}
+
+{% block title %}{{ conversation.title }} | {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h3 style="margin-top:0;">{{ conversation.title }}</h3>
+    <p style="color:#888; font-size:12px;">
+        作成: {{ conversation.created_at|date:"Y/m/d H:i" }}
+    </p>
+
+    {% for msg in messages_list %}
+        <div class="message {{ msg.role }}">
+            <div class="role-label">
+                {% if msg.role == "user" %}🧑 あなた{% else %}🤖 Claude{% endif %}
+            </div>
+            {{ msg.content }}
+        </div>
+    {% empty %}
+        <p style="color:#888;">まだメッセージはありません。下から送信してみましょう。</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.content }}
+        <div style="margin-top: 8px; text-align: right;">
+            <button type="submit" class="btn">送信</button>
+        </div>
+    </form>
+</div>
+
+<p style="text-align:center;">
+    <a href="{% url 'chat:index' %}" style="color:#666;">← 会話一覧に戻る</a>
+</p>
+{% endblock %}

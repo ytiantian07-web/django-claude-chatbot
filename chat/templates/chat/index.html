@@ -1,0 +1,30 @@
+{% extends "chat/base.html" %}
+
+{% block title %}会話一覧 | {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <form action="{% url 'chat:create' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="btn">＋ 新しい会話を始める</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0;">過去の会話</h3>
+    {% if conversations %}
+        <ul style="padding-left: 20px;">
+            {% for c in conversations %}
+                <li style="margin: 6px 0;">
+                    <a href="{% url 'chat:detail' pk=c.pk %}">{{ c.title }}</a>
+                    <span style="color:#888; font-size:12px;">
+                        ({{ c.updated_at|date:"Y/m/d H:i" }} / {{ c.messages.count }}件)
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="color:#888;">まだ会話がありません。</p>
+    {% endif %}
+</div>
+{% endblock %}
